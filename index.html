@@ -1079,12 +1079,12 @@ nav a.nav-give:hover {
 <section class="logo-intro" id="logo-intro">
   <div class="container">
     <div class="logo-intro-frame">
-      <video id="logoIntroVideo" autoplay muted playsinline preload="metadata"
+      <video id="logoIntroVideo" autoplay muted playsinline preload="auto"
              poster="images/logo-intro-poster.jpg"
              aria-label="Apostle Imani Ministries logo intro">
         <source src="videos/apostle-imani-logo-intro.mp4" type="video/mp4">
       </video>
-      <button id="logoIntroSound" class="logo-intro-sound" type="button">&#128266; Tap for sound</button>
+      <button id="logoIntroSound" class="logo-intro-sound" type="button">&#128266; Sound on</button>
     </div>
   </div>
 </section>
@@ -2172,16 +2172,31 @@ document.getElementById("year").textContent = new Date().getFullYear();
   var video = document.getElementById("logoIntroVideo");
   var btn = document.getElementById("logoIntroSound");
   if (!video || !btn) return;
-  video.play().catch(function () {});
+  function label() {
+    btn.innerHTML = video.muted ? "&#128266; Sound on" : "&#128263; Sound off";
+  }
+  function start() {
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  // Start immediately (muted autoplay is allowed on every browser).
+  video.muted = true;
+  start();
+  video.addEventListener("loadeddata", start);
+  window.addEventListener("pageshow", start);
+  // If the phone blocked autoplay (battery saver / data saver), start on the first tap.
+  document.addEventListener("pointerup", function () {
+    if (video.paused) start();
+  }, { once: true });
   btn.addEventListener("click", function () {
     if (video.muted) {
-      video.muted = false; video.currentTime = 0; video.play();
-      btn.innerHTML = "&#128263; Mute";
+      video.muted = false; video.currentTime = 0; start();
     } else {
       video.muted = true;
-      btn.innerHTML = "&#128266; Tap for sound";
     }
+    label();
   });
+  label();
 })();
 </script>
 
