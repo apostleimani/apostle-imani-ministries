@@ -1079,7 +1079,7 @@ nav a.nav-give:hover {
 <section class="logo-intro" id="logo-intro">
   <div class="container">
     <div class="logo-intro-frame">
-      <video id="logoIntroVideo" autoplay muted playsinline preload="auto"
+      <video id="logoIntroVideo" playsinline preload="auto"
              poster="images/logo-intro-poster.jpg"
              aria-label="Apostle Imani Ministries logo intro">
         <source src="videos/apostle-imani-logo-intro.mp4" type="video/mp4">
@@ -2175,28 +2175,39 @@ document.getElementById("year").textContent = new Date().getFullYear();
   function label() {
     btn.innerHTML = video.muted ? "&#128266; Sound on" : "&#128263; Sound off";
   }
-  function start() {
-    var p = video.play();
-    if (p && p.catch) p.catch(function () {});
+  function startMuted() {
+    video.muted = true;
+    var q = video.play();
+    if (q && q.catch) q.catch(function () {});
+    label();
   }
-  // Start immediately (muted autoplay is allowed on every browser).
-  video.muted = true;
-  start();
-  video.addEventListener("loadeddata", start);
-  window.addEventListener("pageshow", start);
-  // If the phone blocked autoplay (battery saver / data saver), start on the first tap.
+  function startWithSound() {
+    video.muted = false;
+    var p = video.play();
+    if (p && p.then) {
+      // Browser allowed sound: great. Otherwise fall back to muted autoplay at once.
+      p.then(label).catch(startMuted);
+    } else {
+      label();
+    }
+  }
+  startWithSound();
+  window.addEventListener("pageshow", function () {
+    if (video.paused) startWithSound();
+  });
+  // If the phone blocked autoplay completely, start on the first tap.
   document.addEventListener("pointerup", function () {
-    if (video.paused) start();
+    if (video.paused) startMuted();
   }, { once: true });
   btn.addEventListener("click", function () {
     if (video.muted) {
-      video.muted = false; video.currentTime = 0; start();
+      video.muted = false; video.currentTime = 0;
+      var r = video.play(); if (r && r.catch) r.catch(startMuted);
     } else {
       video.muted = true;
     }
     label();
   });
-  label();
 })();
 </script>
 
